@@ -40,7 +40,7 @@ const PlanningIcon = () => (
 
 export default function Landing() {
   return (
-    <div className="min-h-screen flex flex-col font-sans selection:bg-brand-gold/30 selection:text-brand-blue">
+    <div className="min-h-screen flex flex-col bg-[#FAF8F5] font-sans selection:bg-brand-gold/30 selection:text-brand-blue">
       
       {/* 1. Top Promotional Banner */}
       <div className="bg-[#FFF3E6] border-b border-orange-100 py-3 px-4 text-center">
@@ -53,40 +53,14 @@ export default function Landing() {
       </div>
 
       {/* 2. Navigation Header */}
-      <header className="bg-white sticky top-0 z-40 border-b border-slate-100 shadow-xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-24 flex items-center justify-between">
+      <header className="bg-[#FAF8F5] border-b border-transparent">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
           
           {/* Logo */}
-          <Link to="/" className="flex flex-col items-center text-center justify-center select-none shrink-0">
-            <svg className="w-12 h-12" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-              {/* Laurel wreath left */}
-              <path d="M22 42C17 38 15 32 15 26C15 20 18 15 22 12" stroke="#1E2B49" strokeWidth="2" strokeLinecap="round" />
-              <path d="M17 34C15 33 13 30 13 28C13 26 15 23 17 22" stroke="#1E2B49" strokeWidth="1.5" strokeLinecap="round" />
-              <path d="M19 26C17 25 15 22 15 20C15 18 17 15 19 14" stroke="#1E2B49" strokeWidth="1.5" strokeLinecap="round" />
-              
-              {/* Laurel wreath right */}
-              <path d="M42 42C47 38 49 32 49 26C49 20 46 15 42 12" stroke="#1E2B49" strokeWidth="2" strokeLinecap="round" />
-              <path d="M47 34C49 33 51 30 51 28C51 26 49 23 47 22" stroke="#1E2B49" strokeWidth="1.5" strokeLinecap="round" />
-              <path d="M45 26C47 25 49 22 49 20C49 18 47 15 45 14" stroke="#1E2B49" strokeWidth="1.5" strokeLinecap="round" />
-              
-              {/* Outer Shield / Circle background */}
-              <circle cx="32" cy="27" r="11" fill="#1E2B49" />
-              
-              {/* Inner Shield (Gold) */}
-              <path d="M32 20L38 22V28C38 31.5 32 35 32 35C32 35 26 31.5 26 28V22L32 20Z" fill="#EAA850" />
-              
-              {/* Checkmark inside gold shield */}
-              <path d="M29 27.5L31 29.5L35 24.5" stroke="#1E2B49" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-              
-              {/* Tiny gold ribbon/accents below */}
-              <path d="M24 45C32 48 32 48 40 45" stroke="#EAA850" strokeWidth="2.5" strokeLinecap="round" />
-            </svg>
-            <span className="font-heading font-black tracking-[0.12em] text-[11px] text-[#1E2B49] mt-1.5 leading-none uppercase">
-              WEALTH WISDOM
-            </span>
-            <span className="text-[6.5px] text-[#ED8B36] font-extrabold tracking-[0.12em] uppercase mt-0.5 leading-none">
-              THE CHOICE OF YOUR FUTURE
-            </span>
+          {/* Logo */}
+          {/* Logo */}
+          <Link to="/" className="flex flex-col items-center select-none shrink-0">
+            <img src="/src/welathwisdomlogo.png" alt="Wealth Wisdom Logo" className="h-36 object-contain mix-blend-multiply" />
           </Link>
 
           {/* Title */}
@@ -111,7 +85,7 @@ export default function Landing() {
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <div className="lg:col-span-7">
-              <h1 className="font-heading text-4xl sm:text-[46px] lg:text-[48px] font-extrabold text-[#1C1B1A] leading-[1.15] tracking-tight">
+              <h1 className="font-heading text-4xl sm:text-[46px] lg:text-[48px] font-bold text-[#1C1B1A] leading-[1.15] tracking-tight">
                 Plan today for the life you want tomorrow
               </h1>
             </div>
@@ -137,46 +111,59 @@ export default function Landing() {
 
         {/* Trust Bar */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
-          <div className="bg-[#FAF6F0] rounded-2xl sm:rounded-3xl p-6 sm:px-10 sm:py-6 flex flex-col lg:flex-row lg:items-center justify-between gap-6 border border-amber-50">
-            <div className="flex items-center gap-4">
-              <div className="flex -space-x-3">
-                <span className="inline-block w-8 h-8 rounded-full bg-amber-200 border-2 border-[#FAF6F0] flex items-center justify-center text-xs font-bold text-slate-700">KR</span>
-                <span className="inline-block w-8 h-8 rounded-full bg-blue-200 border-2 border-[#FAF6F0] flex items-center justify-center text-xs font-bold text-slate-700">AP</span>
-                <span className="inline-block w-8 h-8 rounded-full bg-emerald-200 border-2 border-[#FAF6F0] flex items-center justify-center text-xs font-bold text-slate-700">MD</span>
-                <span className="inline-block w-8 h-8 rounded-full bg-orange-300 border-2 border-[#FAF6F0] flex items-center justify-center text-[10px] font-extrabold text-white">+5k</span>
+          <div className="bg-[#FAF6F0] rounded-2xl p-3 sm:py-3.5 sm:pl-3.5 sm:pr-8 flex flex-col md:flex-row items-center justify-between gap-6 border border-[#E8DFD0]">
+            
+            {/* Left side: Image and Text */}
+            <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6 text-center sm:text-left w-full md:w-auto">
+              <div className="flex items-center bg-white rounded-xl overflow-hidden border border-slate-100 shadow-xs select-none pointer-events-none shrink-0 h-16 sm:h-[72px]">
+                <img src="/src/Frame 101.png" alt="Trust Avatars" className="h-full object-cover" />
+                <div className="px-4 flex items-center justify-center h-full border-l border-slate-100 bg-white">
+                  <svg className="w-4 h-4 text-[#ED8B36]" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                  </svg>
+                </div>
               </div>
-              <p className="font-heading font-bold text-slate-800 text-sm sm:text-base">
+              <p className="font-heading font-bold text-slate-800 text-sm sm:text-base leading-tight">
                 Know exactly where you stand today
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 lg:gap-8 border-t lg:border-t-0 border-slate-200/50 pt-4 lg:pt-0">
-              <div className="flex items-center gap-2.5 text-xs sm:text-sm text-slate-700 font-medium">
-                <svg className="w-5 h-5 text-brand-orange shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            {/* Right side: Three details */}
+            <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-xs sm:text-sm text-slate-700 font-medium">
+              
+              {/* Duration */}
+              <div className="flex items-center gap-2.5">
+                <svg className="w-5 h-5 text-[#ED8B36] shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
                 <span>Takes 5-7 minutes</span>
               </div>
-              <div className="flex items-center gap-2.5 text-xs sm:text-sm text-slate-700 font-medium">
-                <svg className="w-5 h-5 text-brand-orange shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+
+              {/* Security */}
+              <div className="flex items-center gap-2.5">
+                <svg className="w-5 h-5 text-[#ED8B36] shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                 </svg>
                 <span>100% Secure</span>
               </div>
-              <div className="flex items-center gap-2.5 text-xs sm:text-sm text-slate-700 font-medium">
-                <svg className="w-5 h-5 text-brand-orange shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+
+              {/* Report */}
+              <div className="flex items-center gap-2.5">
+                <svg className="w-5 h-5 text-[#ED8B36] shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                 </svg>
                 <span>Personalized Report</span>
               </div>
+
             </div>
+
           </div>
         </section>
 
         {/* Goal Section */}
         <section className="bg-white border-y border-slate-100 py-16 sm:py-20 text-center">
           <div className="max-w-3xl mx-auto px-4">
-            <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-brand-blue mb-4 leading-tight">
+            <h2 className="font-heading text-3xl sm:text-4xl font-semibold text-[#1C1B1A] mb-4 leading-tight">
               Build a Retirement Plan Designed Around Your Goals
             </h2>
             <p className="text-slate-600 text-sm sm:text-base leading-relaxed mb-8 max-w-2xl mx-auto">
@@ -184,7 +171,7 @@ export default function Landing() {
             </p>
             <Link 
               to="/assessment"
-              className="inline-flex items-center gap-2 bg-gradient-to-r from-brand-orange to-brand-gold text-white px-8 py-4 rounded-xl text-base font-bold hover:shadow-lg hover:translate-y-[-1px] active:translate-y-0 transition-all shadow-md"
+              className="inline-flex items-center gap-2 bg-[#ED8B36] hover:bg-[#E56A1F] text-white px-7 py-3.5 rounded-xl text-sm sm:text-base font-semibold transition-all shadow-[0_4px_12px_rgba(237,139,54,0.25)] hover:shadow-[0_6px_16px_rgba(237,139,54,0.35)] hover:translate-y-[-1px] active:translate-y-0 duration-300"
             >
               Start Assessment &rarr;
             </Link>
@@ -273,23 +260,35 @@ export default function Landing() {
       </main>
 
       {/* Footer */}
-      <footer className="bg-brand-beige border-t border-slate-200/50 py-10">
+      <footer className="bg-transparent py-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center flex flex-col items-center gap-6">
-          <div className="flex items-center gap-2 text-xs sm:text-sm text-slate-500 font-medium">
-            <svg className="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          
+          {/* Secure Message */}
+          <div className="flex items-center gap-2 text-xs sm:text-sm text-[#A69E90] font-semibold select-none">
+            <svg className="w-4 h-4 text-[#A69E90]" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
             </svg>
-            <span>Your information is secure and private.</span>
+            <span>Your information is always secure.</span>
           </div>
-          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs sm:text-sm font-medium text-slate-600">
-            <a href="#careers" className="hover:text-brand-orange transition-colors">Careers</a>
-            <a href="#legal" className="hover:text-brand-orange transition-colors">Legal</a>
-            <a href="#contact" className="hover:text-brand-orange transition-colors">Contact</a>
-            <a href="#privacy" className="hover:text-brand-orange transition-colors">Privacy Policy</a>
-            <a href="#blog" className="hover:text-brand-orange transition-colors">Blog</a>
-            <a href="#faqs" className="hover:text-brand-orange transition-colors">FAQs</a>
+
+          {/* Horizontal Divider Line */}
+          <div className="w-full h-[1px] bg-[#E5E2DA]" />
+
+          {/* Links */}
+          <div className="flex flex-wrap items-center justify-between w-full max-w-3xl mx-auto gap-x-4 gap-y-2 text-xs sm:text-sm font-semibold text-[#8E8A80]">
+            <a href="#careers" className="hover:text-[#ED8B36] transition-colors">Careers</a>
+            <a href="#legal" className="hover:text-[#ED8B36] transition-colors">Legal</a>
+            <a href="#contact" className="hover:text-[#ED8B36] transition-colors">Contact</a>
+            <a href="#privacy" className="hover:text-[#ED8B36] transition-colors">Privacy Policy</a>
+            <a href="#blog" className="hover:text-[#ED8B36] transition-colors">Blog</a>
+            <a href="#faqs" className="hover:text-[#ED8B36] transition-colors">FAQs</a>
           </div>
-          <p className="text-[11px] sm:text-xs text-slate-400 font-light tracking-wide">&copy; 2026 Wealth Wisdom. All rights reserved.</p>
+
+          {/* Copyright */}
+          <p className="text-[11px] sm:text-xs text-[#A69E90] font-semibold tracking-wide mt-2">
+            &copy; 2026 Wealth Wisdom
+          </p>
+
         </div>
       </footer>
 

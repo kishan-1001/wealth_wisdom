@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import Stepper from '../components/Stepper';
 
 // Helper component for Goal Icons
 const GoalIcon = ({ type }) => {
@@ -78,26 +79,30 @@ export default function Assessment() {
   const navigate = useNavigate();
   const [step, setStep] = useState(1);
   const [showReport, setShowReport] = useState(false);
+  // Tracks which steps have been successfully submitted/completed
+  const [completedSteps, setCompletedSteps] = useState(new Set());
   const [contactName, setContactName] = useState('');
   const [contactMobile, setContactMobile] = useState('');
   const [contactEmail, setContactEmail] = useState('');
   const [contactMessage, setContactMessage] = useState('');
   const [isEducationModalOpen, setIsEducationModalOpen] = useState(false);
   const [selectedChildIndex, setSelectedChildIndex] = useState(0);
-  const [modalPlanningType, setModalPlanningType] = useState('college'); // 'college' | 'budget'
+  const [modalPlanningType, setModalPlanningType] = useState(null); // 'college' | 'budget'
   const [modalSelectedColleges, setModalSelectedColleges] = useState([]);
   const [modalIncludeForeign, setModalIncludeForeign] = useState(false);
   const [modalTargetYear, setModalTargetYear] = useState('');
   const [modalBudgetAmount, setModalBudgetAmount] = useState('');
+  const [isCollegeDropdownOpen, setIsCollegeDropdownOpen] = useState(false);
 
   // Trip planning modal states
   const [isTripModalOpen, setIsTripModalOpen] = useState(false);
   const [selectedGoalId, setSelectedGoalId] = useState(null);
-  const [tripPlanningType, setTripPlanningType] = useState('destinations'); // 'destinations' | 'budget'
+  const [tripPlanningType, setTripPlanningType] = useState(null); // 'destinations' | 'budget'
   const [tripSelectedDestinations, setTripSelectedDestinations] = useState([]);
   const [tripTargetYear, setTripTargetYear] = useState('');
   const [tripBudgetPerPerson, setTripBudgetPerPerson] = useState('');
   const [tripSearchQuery, setTripSearchQuery] = useState('');
+  const [isTripDropdownOpen, setIsTripDropdownOpen] = useState(false);
 
   const [formData, setFormData] = useState({
     mobile: '',
@@ -258,6 +263,24 @@ export default function Assessment() {
     if (step === 5) {
       handleSubmitStep5();
     } else {
+      // Mark current step as completed ONLY if it is valid
+      let isValid = false;
+      if (step === 1) isValid = isStep1Valid;
+      if (step === 2) isValid = isStep2Valid;
+      if (step === 3) isValid = isStep3Valid;
+      if (step === 4) isValid = isStep4Valid();
+      
+      if (isValid) {
+        setCompletedSteps(prev => new Set([...prev, step]));
+      } else {
+        // Remove from completed steps if they cleared required fields
+        setCompletedSteps(prev => {
+          const newSet = new Set(prev);
+          newSet.delete(step);
+          return newSet;
+        });
+      }
+      
       setStep(prev => prev + 1);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -322,7 +345,7 @@ export default function Assessment() {
       setModalTargetYear(child.targetYear || '');
       setModalSelectedColleges([]);
       setModalIncludeForeign(false);
-      setModalPlanningType('college');
+      setModalPlanningType(null);
       setModalBudgetAmount(child.todaysCost || '');
     }
     setIsEducationModalOpen(true);
@@ -384,7 +407,7 @@ export default function Assessment() {
       setTripTargetYear(goal.targetYear || '');
       setTripSelectedDestinations([]);
       setTripSearchQuery('');
-      setTripPlanningType('destinations');
+      setTripPlanningType(null);
       setTripBudgetPerPerson('');
     }
     setIsTripModalOpen(true);
@@ -478,8 +501,8 @@ export default function Assessment() {
                        formData.spouseCompanyName.trim() && 
                        formData.spouseDob.trim();
 
-  // Step 3 Validation (Family Details, now Step 3)
-  const isStep3Valid = () => {
+  // Step 4 Validation (Family Details)
+  const isStep4Valid = () => {
     if (childrenCount === 0) return true;
     for (let i = 0; i < childrenCount; i++) {
       const child = childrenData[i];
@@ -490,8 +513,8 @@ export default function Assessment() {
     return true;
   };
 
-  // Step 4 Validation (Lifestyle Goals, now Step 4)
-  const isStep4Valid = activeGoals.length > 0 && activeGoals.every(g => g.targetYear.trim() && g.todaysCost.trim());
+  // Step 3 Validation (Lifestyle Goals)
+  const isStep3Valid = activeGoals.length > 0 && activeGoals.every(g => g.targetYear.trim() && g.todaysCost.trim());
 
   // Step 5 Validation (Always valid to allow clicking the active button in mockup)
   const isStep5Valid = true;
@@ -503,65 +526,34 @@ export default function Assessment() {
       <header className="py-8 bg-transparent flex flex-col items-center">
         
         {/* Centered Logo */}
-        <Link to="/" className="flex flex-col items-center text-center justify-center select-none">
-          <svg className="w-14 h-14" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-            {/* Laurel wreath left */}
-            <path d="M22 42C17 38 15 32 15 26C15 20 18 15 22 12" stroke="#1E2B49" strokeWidth="2" strokeLinecap="round" />
-            <path d="M17 34C15 33 13 30 13 28C13 26 15 23 17 22" stroke="#1E2B49" strokeWidth="1.5" strokeLinecap="round" />
-            <path d="M19 26C17 25 15 22 15 20C15 18 17 15 19 14" stroke="#1E2B49" strokeWidth="1.5" strokeLinecap="round" />
-            
-            {/* Laurel wreath right */}
-            <path d="M42 42C47 38 49 32 49 26C49 20 46 15 42 12" stroke="#1E2B49" strokeWidth="2" strokeLinecap="round" />
-            <path d="M47 34C49 33 51 30 51 28C51 26 49 23 47 22" stroke="#1E2B49" strokeWidth="1.5" strokeLinecap="round" />
-            <path d="M45 26C47 25 49 22 49 20C49 18 47 15 45 14" stroke="#1E2B49" strokeWidth="1.5" strokeLinecap="round" />
-            
-            {/* Outer Shield / Circle background */}
-            <circle cx="32" cy="27" r="11" fill="#1E2B49" />
-            
-            {/* Inner Shield (Gold) */}
-            <path d="M32 20L38 22V28C38 31.5 32 35 32 35C32 35 26 31.5 26 28V22L32 20Z" fill="#EAA850" />
-            
-            {/* Checkmark inside gold shield */}
-            <path d="M29 27.5L31 29.5L35 24.5" stroke="#1E2B49" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-            
-            {/* Tiny gold ribbon/accents below */}
-            <path d="M24 45C32 48 32 48 40 45" stroke="#EAA850" strokeWidth="2.5" strokeLinecap="round" />
-          </svg>
-          <span className="font-heading font-black tracking-[0.12em] text-[13px] text-[#1E2B49] mt-2 leading-none uppercase">
-            WEALTH WISDOM
-          </span>
-          <span className="text-[7px] text-[#ED8B36] font-extrabold tracking-[0.15em] uppercase mt-1 leading-none">
-            THE CHOICE OF YOUR FUTURE
-          </span>
+        <Link to="/" className="flex flex-col items-center select-none shrink-0">
+          <img src="/src/welathwisdomlogo.png" alt="Wealth Wisdom Logo" className="h-36 object-contain mix-blend-multiply" />
         </Link>
 
-        {/* Title */}
-        <h2 className="font-heading text-lg sm:text-xl font-semibold text-slate-800 mt-6 tracking-wide text-center px-4">
-          Retirement Planning Assessment
-        </h2>
+        {/* Title and Stepper (Hidden on final success screen) */}
+        {!(step === 5 && showReport) && (
+          <>
+            <h2 className="font-heading text-lg sm:text-xl font-semibold text-slate-800 mt-6 tracking-wide text-center px-4">
+              Retirement Planning Assessment
+            </h2>
 
-        {/* Progress Stepper Timeline */}
-        <div className="relative flex items-center justify-center mt-6 w-full max-w-[280px] sm:max-w-[340px]">
-          <div className="absolute left-0 right-0 h-[2px] bg-[#E5E2DA] -z-10" />
-
-          {[1, 2, 3, 4, 5].map((s) => (
-            <div key={s} className="flex-1 flex items-center justify-center relative">
-              <button 
-                onClick={() => {
-                  setStep(s);
-                  setShowReport(false);
+            {/* Progress Stepper Timeline */}
+            <div className="mt-6 w-full flex justify-center">
+              <Stepper
+                currentStep={step}
+                completedSteps={completedSteps}
+                onChangeStep={(s) => {
+                  // Only allow navigating to completed steps or the current step
+                  if (s === step || completedSteps.has(s)) {
+                    setStep(s);
+                    setShowReport(false);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }
                 }}
-                className={`w-9 h-9 rounded-full font-heading text-xs font-bold flex items-center justify-center transition-all duration-300 cursor-pointer ${
-                  s === step 
-                    ? 'bg-[#ED8B36] text-white shadow-[0_4px_12px_rgba(237,139,54,0.35)] scale-110' 
-                    : 'bg-[#F2EFE9] text-[#8E8A80] hover:bg-[#EAE6DD] hover:text-[#55524B]'
-                }`}
-              >
-                {s}
-              </button>
+              />
             </div>
-          ))}
-        </div>
+          </>
+        )}
 
       </header>
 
@@ -592,7 +584,7 @@ export default function Assessment() {
                     Mobile Number<span className="text-brand-orange font-bold ml-0.5">*</span>
                   </label>
                   <div className="flex gap-2">
-                    <div className="flex items-center bg-[#FAF7F2] border border-[#E5E2DA] rounded-xl px-3 py-3 text-xs sm:text-sm font-semibold text-slate-700 select-none">
+                    <div className="form-input-prefix">
                       +91
                     </div>
                     <input 
@@ -601,7 +593,7 @@ export default function Assessment() {
                       value={formData.mobile}
                       onChange={handleInputChange}
                       placeholder="Enter your mobile number"
-                      className="flex-1 bg-[#FAF7F2] border border-[#E5E2DA] rounded-xl px-4 py-3 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-gold/30 focus:border-brand-gold font-medium text-slate-800 placeholder:text-slate-400"
+                      className="flex-1 form-input"
                     />
                   </div>
                 </div>
@@ -617,7 +609,7 @@ export default function Assessment() {
                     value={formData.email}
                     onChange={handleInputChange}
                     placeholder="Enter your email address"
-                    className="w-full bg-[#FAF7F2] border border-[#E5E2DA] rounded-xl px-4 py-3 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-gold/30 focus:border-brand-gold font-medium text-slate-800 placeholder:text-slate-400"
+                    className="w-full form-input"
                   />
                 </div>
 
@@ -627,7 +619,7 @@ export default function Assessment() {
                     Spouse Mobile Number<span className="text-brand-orange font-bold ml-0.5">*</span>
                   </label>
                   <div className="flex gap-2">
-                    <div className="flex items-center bg-[#FAF7F2] border border-[#E5E2DA] rounded-xl px-3 py-3 text-xs sm:text-sm font-semibold text-slate-700 select-none">
+                    <div className="form-input-prefix">
                       +91
                     </div>
                     <input 
@@ -636,7 +628,7 @@ export default function Assessment() {
                       value={formData.spouseMobile}
                       onChange={handleInputChange}
                       placeholder="Enter spouse's mobile number"
-                      className="flex-1 bg-[#FAF7F2] border border-[#E5E2DA] rounded-xl px-4 py-3 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-gold/30 focus:border-brand-gold font-medium text-slate-800 placeholder:text-slate-400"
+                      className="flex-1 form-input"
                     />
                   </div>
                 </div>
@@ -652,7 +644,7 @@ export default function Assessment() {
                     value={formData.spouseEmail}
                     onChange={handleInputChange}
                     placeholder="Enter spouse's email address"
-                    className="w-full bg-[#FAF7F2] border border-[#E5E2DA] rounded-xl px-4 py-3 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-gold/30 focus:border-brand-gold font-medium text-slate-800 placeholder:text-slate-400"
+                    className="w-full form-input"
                   />
                 </div>
 
@@ -667,7 +659,7 @@ export default function Assessment() {
                     onChange={handleInputChange}
                     placeholder="Enter your complete address"
                     rows="3"
-                    className="w-full bg-[#FAF7F2] border border-[#E5E2DA] rounded-xl px-4 py-3 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-gold/30 focus:border-brand-gold font-medium text-slate-800 placeholder:text-slate-400 resize-none"
+                    className="w-full form-input resize-none"
                   />
                 </div>
 
@@ -688,7 +680,7 @@ export default function Assessment() {
               </div>
 
               {/* Navigation Actions */}
-              <div className="flex items-center gap-6 pt-4">
+              <div className="flex items-center justify-between pt-6">
                 <button 
                   onClick={prevStep}
                   className="text-xs sm:text-sm text-slate-500 font-semibold hover:text-[#1E2B49] transition-colors cursor-pointer"
@@ -697,8 +689,8 @@ export default function Assessment() {
                 </button>
                 <button 
                   onClick={nextStep}
-                  disabled={!isStep1Valid}
-                  className="bg-gradient-to-r from-[#ED8B36] to-[#EAA850] hover:shadow-lg hover:shadow-orange-500/10 disabled:from-slate-200 disabled:to-slate-300 disabled:shadow-none disabled:cursor-not-allowed text-white px-7 py-3 rounded-xl text-xs sm:text-sm font-bold tracking-wide transition-all shadow-md cursor-pointer flex items-center gap-2"
+                  // disabled={!isStep1Valid}
+                  className="btn-continue"
                 >
                   Continue &rarr;
                 </button>
@@ -710,12 +702,13 @@ export default function Assessment() {
             <div className="lg:col-span-5 flex items-center justify-center">
               <div className="w-full max-w-[340px] sm:max-w-[400px] select-none pointer-events-none drop-shadow-md">
                 <img 
-                  src="/src/chat_bubbles.png" 
-                  alt="3D communication bubbles illustration"
-                  className="w-full h-auto object-contain animate-float"
+                  src="/src/communication.png" 
+                  alt="Communication illustration"
+                  className="w-full h-auto object-contain"
                 />
               </div>
             </div>
+
 
           </div>
         )}
@@ -756,7 +749,7 @@ export default function Assessment() {
                       value={formData.name}
                       onChange={handleInputChange}
                       placeholder="Enter your full name"
-                      className="w-full bg-[#FAF7F2] border border-[#E5E2DA] rounded-xl px-4 py-3 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-gold/30 focus:border-brand-gold font-medium text-slate-800 placeholder:text-slate-400"
+                      className="w-full form-input"
                     />
                   </div>
 
@@ -772,7 +765,7 @@ export default function Assessment() {
                         value={formData.occupation}
                         onChange={handleInputChange}
                         placeholder="Enter your occupation"
-                        className="w-full bg-[#FAF7F2] border border-[#E5E2DA] rounded-xl px-4 py-3 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-gold/30 focus:border-brand-gold font-medium text-slate-800 placeholder:text-slate-400"
+                        className="w-full form-input"
                       />
                     </div>
                     <div className="space-y-1.5">
@@ -785,7 +778,7 @@ export default function Assessment() {
                         value={formData.designation}
                         onChange={handleInputChange}
                         placeholder="Enter your designation"
-                        className="w-full bg-[#FAF7F2] border border-[#E5E2DA] rounded-xl px-4 py-3 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-gold/30 focus:border-brand-gold font-medium text-slate-800 placeholder:text-slate-400"
+                        className="w-full form-input"
                       />
                     </div>
                   </div>
@@ -802,7 +795,7 @@ export default function Assessment() {
                         value={formData.companyName}
                         onChange={handleInputChange}
                         placeholder="Enter your company name"
-                        className="w-full bg-[#FAF7F2] border border-[#E5E2DA] rounded-xl px-4 py-3 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-gold/30 focus:border-brand-gold font-medium text-slate-800 placeholder:text-slate-400"
+                        className="w-full form-input"
                       />
                     </div>
                     <div className="space-y-1.5">
@@ -816,7 +809,7 @@ export default function Assessment() {
                           value={formData.dob}
                           onChange={handleInputChange}
                           placeholder="DD/MM/YYYY"
-                          className="w-full bg-[#FAF7F2] border border-[#E5E2DA] rounded-xl pl-4 pr-10 py-3 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-gold/30 focus:border-brand-gold font-medium text-slate-800 placeholder:text-slate-400"
+                          className="w-full form-input pl-4 pr-10"
                         />
                         <div className="absolute right-3.5 top-1/2 -translate-y-1/2 text-brand-orange pointer-events-none">
                           <svg className="w-4.5 h-4.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -842,7 +835,7 @@ export default function Assessment() {
                         value={formData.monthlyExpense}
                         onChange={handleInputChange}
                         placeholder="Enter your monthly expense"
-                        className="w-full bg-[#FAF7F2] border border-[#E5E2DA] rounded-xl px-4 py-3 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-gold/30 focus:border-brand-gold font-medium text-slate-800 placeholder:text-slate-400"
+                        className="w-full form-input"
                       />
                     </div>
                   </div>
@@ -866,7 +859,7 @@ export default function Assessment() {
                       value={formData.spouseName}
                       onChange={handleInputChange}
                       placeholder="Enter spouse's full name"
-                      className="w-full bg-[#FAF7F2] border border-[#E5E2DA] rounded-xl px-4 py-3 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-gold/30 focus:border-brand-gold font-medium text-slate-800 placeholder:text-slate-400"
+                      className="w-full form-input"
                     />
                   </div>
 
@@ -882,7 +875,7 @@ export default function Assessment() {
                         value={formData.spouseOccupation}
                         onChange={handleInputChange}
                         placeholder="Enter spouse's occupation"
-                        className="w-full bg-[#FAF7F2] border border-[#E5E2DA] rounded-xl px-4 py-3 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-gold/30 focus:border-brand-gold font-medium text-slate-800 placeholder:text-slate-400"
+                        className="w-full form-input"
                       />
                     </div>
                     <div className="space-y-1.5">
@@ -895,7 +888,7 @@ export default function Assessment() {
                         value={formData.spouseDesignation}
                         onChange={handleInputChange}
                         placeholder="Enter spouse's designation"
-                        className="w-full bg-[#FAF7F2] border border-[#E5E2DA] rounded-xl px-4 py-3 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-gold/30 focus:border-brand-gold font-medium text-slate-800 placeholder:text-slate-400"
+                        className="w-full form-input"
                       />
                     </div>
                   </div>
@@ -912,7 +905,7 @@ export default function Assessment() {
                         value={formData.spouseCompanyName}
                         onChange={handleInputChange}
                         placeholder="Enter spouse's company name"
-                        className="w-full bg-[#FAF7F2] border border-[#E5E2DA] rounded-xl px-4 py-3 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-gold/30 focus:border-brand-gold font-medium text-slate-800 placeholder:text-slate-400"
+                        className="w-full form-input"
                       />
                     </div>
                     <div className="space-y-1.5">
@@ -926,7 +919,7 @@ export default function Assessment() {
                           value={formData.spouseDob}
                           onChange={handleInputChange}
                           placeholder="DD/MM/YYYY"
-                          className="w-full bg-[#FAF7F2] border border-[#E5E2DA] rounded-xl pl-4 pr-10 py-3 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-gold/30 focus:border-brand-gold font-medium text-slate-800 placeholder:text-slate-400"
+                          className="w-full form-input pl-4 pr-10"
                         />
                         <div className="absolute right-3.5 top-1/2 -translate-y-1/2 text-brand-orange pointer-events-none">
                           <svg className="w-4.5 h-4.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -945,7 +938,7 @@ export default function Assessment() {
               </div>
 
               {/* Navigation Actions */}
-              <div className="flex items-center gap-6 pt-4">
+              <div className="flex items-center justify-between pt-6">
                 <button 
                   onClick={prevStep}
                   className="text-xs sm:text-sm text-slate-500 font-semibold hover:text-[#1E2B49] transition-colors cursor-pointer"
@@ -954,8 +947,8 @@ export default function Assessment() {
                 </button>
                 <button 
                   onClick={nextStep}
-                  disabled={!isStep2Valid}
-                  className="bg-gradient-to-r from-[#ED8B36] to-[#EAA850] hover:shadow-lg hover:shadow-orange-500/10 disabled:from-slate-200 disabled:to-slate-300 disabled:shadow-none disabled:cursor-not-allowed text-white px-7 py-3 rounded-xl text-xs sm:text-sm font-bold tracking-wide transition-all shadow-md cursor-pointer flex items-center gap-2"
+                  // disabled={!isStep2Valid}
+                  className="btn-continue"
                 >
                   Continue &rarr;
                 </button>
@@ -967,9 +960,9 @@ export default function Assessment() {
             <div className="lg:col-span-5 flex items-center justify-center lg:sticky lg:top-28 pt-8 lg:pt-20">
               <div className="w-full max-w-[340px] sm:max-w-[400px] select-none pointer-events-none drop-shadow-md">
                 <img 
-                  src="/src/id_card.png" 
-                  alt="3D Personal details card illustration"
-                  className="w-full h-auto object-contain animate-float"
+                  src="/src/personaldetail.png" 
+                  alt="Personal details illustration"
+                  className="w-full h-auto object-contain"
                 />
               </div>
             </div>
@@ -977,8 +970,8 @@ export default function Assessment() {
           </div>
         )}
 
-        {/* Step 3: Family Details */}
-        {step === 3 && (
+        {/* Step 4: Family Details */}
+        {step === 4 && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
             
             {/* Left Column: Form Fields */}
@@ -1042,7 +1035,7 @@ export default function Assessment() {
                           value={child.name}
                           onChange={(e) => handleChildInputChange(i, 'name', e.target.value)}
                           placeholder="Enter child's full name"
-                          className="w-full bg-[#FAF7F2] border border-[#E5E2DA] rounded-xl px-4 py-3 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-gold/30 focus:border-brand-gold font-medium text-slate-800 placeholder:text-slate-400"
+                          className="w-full form-input"
                         />
                       </div>
 
@@ -1056,7 +1049,7 @@ export default function Assessment() {
                           value={child.occupation}
                           onChange={(e) => handleChildInputChange(i, 'occupation', e.target.value)}
                           placeholder="Enter child's occupation"
-                          className="w-full bg-[#FAF7F2] border border-[#E5E2DA] rounded-xl px-4 py-3 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-gold/30 focus:border-brand-gold font-medium text-slate-800 placeholder:text-slate-400"
+                          className="w-full form-input"
                         />
                       </div>
 
@@ -1094,7 +1087,7 @@ export default function Assessment() {
                               value={child.dob}
                               onChange={(e) => handleChildInputChange(i, 'dob', e.target.value)}
                               placeholder="DD/MM/YYYY"
-                              className="w-full bg-[#FAF7F2] border border-[#E5E2DA] rounded-xl pl-4 pr-10 py-3 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-gold/30 focus:border-brand-gold font-medium text-slate-800 placeholder:text-slate-400"
+                              className="w-full form-input pl-4 pr-10"
                             />
                             <div className="absolute right-3.5 top-1/2 -translate-y-1/2 text-brand-orange pointer-events-none">
                               <svg className="w-4.5 h-4.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -1136,7 +1129,7 @@ export default function Assessment() {
                           <select
                             value={child.goalType}
                             onChange={(e) => handleChildInputChange(i, 'goalType', e.target.value)}
-                            className="w-full bg-[#FAF7F2] border border-[#E5E2DA] rounded-xl px-4 py-3 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-gold/30 focus:border-brand-gold font-medium text-slate-800 appearance-none cursor-pointer"
+                            className="w-full form-input appearance-none cursor-pointer"
                           >
                             <option value="">Select an option</option>
                             <option value="Higher Education">Higher Education</option>
@@ -1164,7 +1157,7 @@ export default function Assessment() {
                             value={child.targetYear}
                             onChange={(e) => handleChildInputChange(i, 'targetYear', e.target.value)}
                             placeholder="Enter target year"
-                            className="w-full bg-[#FAF7F2] border border-[#E5E2DA] rounded-xl px-4 py-3 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-gold/30 focus:border-brand-gold font-medium text-slate-800 placeholder:text-slate-400"
+                            className="w-full form-input"
                           />
                         </div>
                         <div className="space-y-1.5">
@@ -1176,7 +1169,7 @@ export default function Assessment() {
                             value={child.todaysCost}
                             onChange={(e) => handleChildInputChange(i, 'todaysCost', e.target.value)}
                             placeholder="Enter today's cost"
-                            className="w-full bg-[#FAF7F2] border border-[#E5E2DA] rounded-xl px-4 py-3 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-gold/30 focus:border-brand-gold font-medium text-slate-800 placeholder:text-slate-400"
+                            className="w-full form-input"
                           />
                         </div>
                       </div>
@@ -1194,12 +1187,12 @@ export default function Assessment() {
                         <a 
                           href="#education-plan"
                           onClick={(e) => { e.preventDefault(); openEducationModal(i); }}
-                          className="text-[#E56A1F] text-xs font-semibold hover:underline inline-flex items-center gap-1"
+                          className="text-[#E56A1F] text-[13px] font-semibold hover:underline inline-flex items-center gap-1.5"
                         >
-                          Plan for Your Child {i + 1} Education
-                          <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                           </svg>
+                          Plan for Your Child {i + 1} Education
                         </a>
                       </div>
 
@@ -1209,7 +1202,7 @@ export default function Assessment() {
               </div>
 
               {/* Navigation Actions */}
-              <div className="flex items-center gap-6 pt-4">
+              <div className="flex items-center justify-between pt-6">
                 <button 
                   onClick={prevStep}
                   className="text-xs sm:text-sm text-slate-500 font-semibold hover:text-[#1E2B49] transition-colors cursor-pointer"
@@ -1218,8 +1211,8 @@ export default function Assessment() {
                 </button>
                 <button 
                   onClick={nextStep}
-                  disabled={!isStep3Valid()}
-                  className="bg-gradient-to-r from-[#ED8B36] to-[#EAA850] hover:shadow-lg hover:shadow-orange-500/10 disabled:from-slate-200 disabled:to-slate-300 disabled:shadow-none disabled:cursor-not-allowed text-white px-7 py-3 rounded-xl text-xs sm:text-sm font-bold tracking-wide transition-all shadow-md cursor-pointer flex items-center gap-2"
+                  // disabled={!isStep4Valid()}
+                  className="btn-continue"
                 >
                   Continue &rarr;
                 </button>
@@ -1231,9 +1224,9 @@ export default function Assessment() {
             <div className="lg:col-span-5 flex items-center justify-center lg:sticky lg:top-28 pt-8 lg:pt-20">
               <div className="w-full max-w-[340px] sm:max-w-[400px] select-none pointer-events-none drop-shadow-md">
                 <img 
-                  src="/src/family.png" 
-                  alt="3D Protective hand family illustration"
-                  className="w-full h-auto object-contain animate-float"
+                  src="/src/familydetail.png" 
+                  alt="Family details illustration"
+                  className="w-full h-auto object-contain"
                 />
               </div>
             </div>
@@ -1241,8 +1234,8 @@ export default function Assessment() {
           </div>
         )}
 
-        {/* Step 4: Lifestyle Goals Accordion */}
-        {step === 4 && (
+        {/* Step 3: Lifestyle Goals Accordion */}
+        {step === 3 && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
             
             {/* Left Column: List of Goals */}
@@ -1370,7 +1363,7 @@ export default function Assessment() {
               </div>
 
               {/* Navigation Actions */}
-              <div className="flex items-center gap-6 pt-4">
+              <div className="flex items-center justify-between pt-6">
                 <button 
                   onClick={prevStep}
                   className="text-xs sm:text-sm text-slate-500 font-semibold hover:text-[#1E2B49] transition-colors cursor-pointer"
@@ -1379,8 +1372,8 @@ export default function Assessment() {
                 </button>
                 <button 
                   onClick={nextStep}
-                  disabled={!isStep4Valid}
-                  className="bg-gradient-to-r from-[#ED8B36] to-[#EAA850] hover:shadow-lg hover:shadow-orange-500/10 disabled:from-slate-200 disabled:to-slate-300 disabled:shadow-none disabled:cursor-not-allowed text-white px-7 py-3 rounded-xl text-xs sm:text-sm font-bold tracking-wide transition-all shadow-md cursor-pointer flex items-center gap-2"
+                  // disabled={!isStep3Valid}
+                  className="btn-continue"
                 >
                   Continue &rarr;
                 </button>
@@ -1392,9 +1385,9 @@ export default function Assessment() {
             <div className="lg:col-span-5 flex items-center justify-center lg:sticky lg:top-28 pt-8 lg:pt-20">
               <div className="w-full max-w-[340px] sm:max-w-[400px] select-none pointer-events-none drop-shadow-md">
                 <img 
-                  src="/src/target.png" 
-                  alt="3D Target board goals illustration"
-                  className="w-full h-auto object-contain animate-float"
+                  src="/src/lifestylegoal.png" 
+                  alt="Lifestyle goals illustration"
+                  className="w-full h-auto object-contain"
                 />
               </div>
             </div>
@@ -1433,7 +1426,7 @@ export default function Assessment() {
                       value={formData.targetRetireAge}
                       onChange={handleInputChange}
                       placeholder="Enter target retirement age"
-                      className="w-full bg-[#FAF7F2] border border-[#E5E2DA] rounded-xl px-4 py-3 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#ED8B36]/20 focus:border-[#ED8B36] font-medium text-slate-800 placeholder:text-[#A69E90]"
+                      className="w-full form-input"
                     />
                   </div>
                   <div className="space-y-1.5">
@@ -1446,7 +1439,7 @@ export default function Assessment() {
                       value={formData.yearsUntilRetirement}
                       onChange={handleInputChange}
                       placeholder="Enter years remaining"
-                      className="w-full bg-[#FAF7F2] border border-[#E5E2DA] rounded-xl px-4 py-3 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#ED8B36]/20 focus:border-[#ED8B36] font-medium text-slate-800 placeholder:text-[#A69E90]"
+                      className="w-full form-input"
                     />
                   </div>
                 </div>
@@ -1462,7 +1455,7 @@ export default function Assessment() {
                     value={formData.requiredAnnualIncome}
                     onChange={handleInputChange}
                     placeholder="Enter annual income required"
-                    className="w-full bg-[#FAF7F2] border border-[#E5E2DA] rounded-xl px-4 py-3 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#ED8B36]/20 focus:border-[#ED8B36] font-medium text-slate-800 placeholder:text-[#A69E90]"
+                    className="w-full form-input"
                   />
                 </div>
 
@@ -1482,7 +1475,7 @@ export default function Assessment() {
                         value={formData.epfEmployerShare}
                         onChange={handleInputChange}
                         placeholder="Enter amount"
-                        className="w-full bg-[#FAF7F2] border border-[#E5E2DA] rounded-xl px-4 py-3 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#ED8B36]/20 focus:border-[#ED8B36] font-medium text-slate-800 placeholder:text-[#A69E90]"
+                        className="w-full form-input"
                       />
                     </div>
                     <div className="space-y-1.5">
@@ -1495,7 +1488,7 @@ export default function Assessment() {
                         value={formData.epfEmployeeShare}
                         onChange={handleInputChange}
                         placeholder="Enter amount"
-                        className="w-full bg-[#FAF7F2] border border-[#E5E2DA] rounded-xl px-4 py-3 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#ED8B36]/20 focus:border-[#ED8B36] font-medium text-slate-800 placeholder:text-[#A69E90]"
+                        className="w-full form-input"
                       />
                     </div>
                   </div>
@@ -1509,7 +1502,7 @@ export default function Assessment() {
                       value={formData.epfTotalCorpus}
                       onChange={handleInputChange}
                       placeholder="Enter total accumulated amount"
-                      className="w-full bg-[#FAF7F2] border border-[#E5E2DA] rounded-xl px-4 py-3 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#ED8B36]/20 focus:border-[#ED8B36] font-medium text-slate-800 placeholder:text-[#A69E90]"
+                      className="w-full form-input"
                     />
                   </div>
                 </div>
@@ -1530,7 +1523,7 @@ export default function Assessment() {
                         value={formData.npsEmployerShare}
                         onChange={handleInputChange}
                         placeholder="Enter amount"
-                        className="w-full bg-[#FAF7F2] border border-[#E5E2DA] rounded-xl px-4 py-3 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#ED8B36]/20 focus:border-[#ED8B36] font-medium text-slate-800 placeholder:text-[#A69E90]"
+                        className="w-full form-input"
                       />
                     </div>
                     <div className="space-y-1.5">
@@ -1543,7 +1536,7 @@ export default function Assessment() {
                         value={formData.npsEmployeeShare}
                         onChange={handleInputChange}
                         placeholder="Enter amount"
-                        className="w-full bg-[#FAF7F2] border border-[#E5E2DA] rounded-xl px-4 py-3 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#ED8B36]/20 focus:border-[#ED8B36] font-medium text-slate-800 placeholder:text-[#A69E90]"
+                        className="w-full form-input"
                       />
                     </div>
                   </div>
@@ -1557,7 +1550,7 @@ export default function Assessment() {
                       value={formData.npsTotalCorpus}
                       onChange={handleInputChange}
                       placeholder="Enter total accumulated amount"
-                      className="w-full bg-[#FAF7F2] border border-[#E5E2DA] rounded-xl px-4 py-3 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#ED8B36]/20 focus:border-[#ED8B36] font-medium text-slate-800 placeholder:text-[#A69E90]"
+                      className="w-full form-input"
                     />
                   </div>
                 </div>
@@ -1578,7 +1571,7 @@ export default function Assessment() {
                         value={formData.superEmployerShare}
                         onChange={handleInputChange}
                         placeholder="Enter amount"
-                        className="w-full bg-[#FAF7F2] border border-[#E5E2DA] rounded-xl px-4 py-3 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#ED8B36]/20 focus:border-[#ED8B36] font-medium text-slate-800 placeholder:text-[#A69E90]"
+                        className="w-full form-input"
                       />
                     </div>
                     <div className="space-y-1.5">
@@ -1591,7 +1584,7 @@ export default function Assessment() {
                         value={formData.superTotalCorpus}
                         onChange={handleInputChange}
                         placeholder="Enter amount"
-                        className="w-full bg-[#FAF7F2] border border-[#E5E2DA] rounded-xl px-4 py-3 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#ED8B36]/20 focus:border-[#ED8B36] font-medium text-slate-800 placeholder:text-[#A69E90]"
+                        className="w-full form-input"
                       />
                     </div>
                   </div>
@@ -1600,16 +1593,16 @@ export default function Assessment() {
               </div>
 
               {/* Navigation Actions */}
-              <div className="relative flex items-center justify-center pt-10 mt-8">
+              <div className="flex items-center justify-between pt-6">
                 <button 
                   onClick={prevStep}
-                  className="absolute left-0 text-xs sm:text-sm text-[#8E8A80] font-bold hover:text-[#1E2B49] transition-colors cursor-pointer flex items-center gap-1.5"
+                  className="text-xs sm:text-sm text-slate-500 font-semibold hover:text-[#1E2B49] transition-colors cursor-pointer"
                 >
                   &larr; Back
                 </button>
                 <button 
                   onClick={handleSubmitStep5}
-                  className="bg-[#ED8B36] hover:bg-[#E56A1F] hover:shadow-lg hover:shadow-orange-500/20 text-white px-10 py-3.5 rounded-2xl text-xs sm:text-sm font-bold tracking-wide transition-all shadow-md shadow-orange-500/10 cursor-pointer flex items-center gap-2"
+                  className="btn-continue"
                 >
                   Submit &rarr;
                 </button>
@@ -1621,9 +1614,9 @@ export default function Assessment() {
             <div className="lg:col-span-5 flex items-center justify-center lg:sticky lg:top-28 pt-8 lg:pt-20">
               <div className="w-full max-w-[340px] sm:max-w-[400px] select-none pointer-events-none drop-shadow-md">
                 <img 
-                  src="/src/retirement_chair.png" 
-                  alt="3D Rocking chair retirement illustration"
-                  className="w-full h-auto object-contain animate-float"
+                  src="/src/retirementplanningassesment.png" 
+                  alt="Retirement planning illustration"
+                  className="w-full h-auto object-contain"
                 />
               </div>
             </div>
@@ -1651,17 +1644,17 @@ export default function Assessment() {
               
               {/* Thank You Envelope & Title */}
               <div className="flex flex-col items-center text-center">
-                <div className="w-full max-w-[180px] select-none pointer-events-none drop-shadow-sm">
+                <div className="w-full max-w-[220px] select-none pointer-events-none drop-shadow-md">
                   <img 
-                    src="/src/thank_you.png" 
+                    src="/src/thanku.png" 
                     alt="3D Envelope Thank You illustration"
-                    className="w-full h-auto object-contain animate-float"
+                    className="w-full h-auto object-contain -rotate-[18deg]"
                   />
                 </div>
                 <h1 className="font-heading text-[28px] sm:text-[34px] font-extrabold text-[#1C1B1A] leading-tight mt-6">
                   Report Sent Successfully!
                 </h1>
-                <p className="text-[#8E8A80] text-xs sm:text-[14px] leading-relaxed max-w-lg font-light mt-2">
+                <p className="text-[#8E8A80] text-xs sm:text-[15px] leading-relaxed max-w-lg font-medium mt-3">
                   Your personalized retirement assessment report has been sent to:{' '}
                   <span className="font-semibold text-[#ED8B36]">{formData.email || '21spheres@gmail.com'}</span>
                 </p>
@@ -1810,7 +1803,7 @@ export default function Assessment() {
                       <div className="space-y-0.5">
                         <span className="text-[9px] font-bold text-[#A69E90] tracking-wider uppercase block">EMAIL</span>
                         <a href="mailto:kallashmalpani@wealthwisdom.com" className="text-xs sm:text-sm font-bold text-[#1C1B1A] hover:underline block leading-tight">kallashmalpani@wealthwisdom.com</a>
-                        <a href="mailto:wealthwisdom86@gmail.com" className="text-xs sm:text-sm font-bold text-[#1C1B1A] hover:underline block leading-tight pt-0.5">wealthwisdom86@gmail.com</a>
+                        <a href="mailto:wealthwisdom814@gmail.com" className="text-xs sm:text-sm font-bold text-[#1C1B1A] hover:underline block leading-tight pt-0.5">wealthwisdom814@gmail.com</a>
                       </div>
                     </div>
 
@@ -1840,7 +1833,7 @@ export default function Assessment() {
                       <div className="space-y-0.5">
                         <span className="text-[9px] font-bold text-[#A69E90] tracking-wider uppercase block">BRANCH OFFICE</span>
                         <p className="text-xs sm:text-sm font-semibold text-[#1C1B1A] leading-relaxed">
-                          1st Floor, MADSM Building More Chowk, Bajaj MIDC Ctr, Sambhajinagar (Aurangabad) - 431136
+                          1st Floor, MASSIA Building More Chowk, Waluj MIDC Chh. Sambhajinagar (Aurangabad) - 431136
                         </p>
                       </div>
                     </div>
@@ -1862,7 +1855,7 @@ export default function Assessment() {
                         value={contactName}
                         onChange={(e) => setContactName(e.target.value)}
                         placeholder="Enter your full name"
-                        className="w-full bg-[#FAF7F2] border border-[#E5E2DA] rounded-xl px-4 py-2.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#ED8B36]/20 focus:border-[#ED8B36] font-medium text-slate-800 placeholder:text-[#A69E90]"
+                        className="w-full form-input"
                       />
                     </div>
 
@@ -1870,7 +1863,7 @@ export default function Assessment() {
                     <div className="space-y-1">
                       <label className="block text-[11px] font-bold text-[#4A4740]">Mobile Number*</label>
                       <div className="flex gap-2">
-                        <div className="bg-[#FAF7F2] border border-[#E5E2DA] rounded-xl px-3 py-2.5 text-xs sm:text-sm font-semibold text-[#4A4740] select-none shrink-0">
+                        <div className="form-input-prefix">
                           +91
                         </div>
                         <input 
@@ -1879,7 +1872,7 @@ export default function Assessment() {
                           value={contactMobile}
                           onChange={(e) => setContactMobile(e.target.value)}
                           placeholder="Enter your mobile number"
-                          className="w-full bg-[#FAF7F2] border border-[#E5E2DA] rounded-xl px-4 py-2.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#ED8B36]/20 focus:border-[#ED8B36] font-medium text-slate-800 placeholder:text-[#A69E90]"
+                          className="w-full form-input"
                         />
                       </div>
                     </div>
@@ -1893,7 +1886,7 @@ export default function Assessment() {
                         value={contactEmail}
                         onChange={(e) => setContactEmail(e.target.value)}
                         placeholder="Enter your email address"
-                        className="w-full bg-[#FAF7F2] border border-[#E5E2DA] rounded-xl px-4 py-2.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#ED8B36]/20 focus:border-[#ED8B36] font-medium text-slate-800 placeholder:text-[#A69E90]"
+                        className="w-full form-input"
                       />
                     </div>
 
@@ -1905,14 +1898,14 @@ export default function Assessment() {
                         value={contactMessage}
                         onChange={(e) => setContactMessage(e.target.value)}
                         placeholder="Enter your message"
-                        className="w-full bg-[#FAF7F2] border border-[#E5E2DA] rounded-xl px-4 py-2.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#ED8B36]/20 focus:border-[#ED8B36] font-medium text-slate-800 placeholder:text-[#A69E90] resize-none"
+                        className="w-full form-input resize-none"
                       />
                     </div>
 
                     {/* Submit Button */}
                     <button 
                       type="submit"
-                      className="w-full bg-[#ED8B36] hover:bg-[#E56A1F] text-white py-3.5 rounded-xl font-bold text-xs sm:text-sm transition-all shadow-md shadow-orange-500/10 cursor-pointer mt-2"
+                      className="btn-continue w-full justify-center mt-2"
                     >
                       Get My Complete Retirement Roadmap &rarr;
                     </button>
@@ -1962,7 +1955,7 @@ export default function Assessment() {
           <div className="w-full h-[1px] bg-[#E5E2DA]" />
 
           {/* Links */}
-          <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-2 text-xs sm:text-sm font-semibold text-[#8E8A80]">
+          <div className="flex flex-wrap items-center justify-between w-full max-w-3xl mx-auto gap-x-4 gap-y-2 text-xs sm:text-sm font-semibold text-[#8E8A80]">
             <a href="#careers" className="hover:text-[#ED8B36] transition-colors">Careers</a>
             <a href="#legal" className="hover:text-[#ED8B36] transition-colors">Legal</a>
             <a href="#contact" className="hover:text-[#ED8B36] transition-colors">Contact</a>
@@ -1984,7 +1977,7 @@ export default function Assessment() {
         <div className="fixed inset-0 bg-[#1C1B1A]/40 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-fade-in">
           
           {/* Modal Container */}
-          <div className="bg-[#FAF8F5] border border-[#E5E2DA] w-full max-w-[500px] rounded-3xl p-6 sm:p-8 relative shadow-2xl space-y-6">
+          <div className="bg-[#FAF8F5] border border-[#E5E2DA] w-full max-w-[640px] rounded-3xl p-6 sm:p-8 relative shadow-2xl space-y-6">
             
             {/* Close Button */}
             <button 
@@ -1996,16 +1989,16 @@ export default function Assessment() {
             </button>
 
             {/* Title & Desc */}
-            <div className="space-y-1.5 pt-2 text-center">
-              <h3 className="font-heading text-lg sm:text-xl font-extrabold text-[#1E2B49] flex items-center justify-center gap-2">
-                <svg className="w-5 h-5 text-[#ED8B36]" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <div className="space-y-1.5 pt-2 text-left">
+              <h3 className="font-heading text-[22px] sm:text-[24px] font-extrabold text-[#2D2A26] flex items-center justify-start gap-2">
+                <svg className="w-6 h-6 text-[#F09A3E]" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 14l9-5-9-5-9 5 9 5zm0 0v6" />
                 </svg>
                 Child Education Planning
               </h3>
-              <p className="text-[#8E8A80] text-[11px] leading-relaxed max-w-sm mx-auto font-light">
+              <p className="text-[#5A5550] text-[13px] leading-relaxed max-w-sm font-normal">
                 Help us understand your child's future education aspirations so we can estimate the funding required to achieve them.
               </p>
             </div>
@@ -2017,22 +2010,22 @@ export default function Assessment() {
               <button
                 type="button"
                 onClick={() => setModalPlanningType('college')}
-                className={`flex flex-col items-center text-center p-4 rounded-2xl transition-all cursor-pointer border ${
+                className={`flex flex-col items-start text-left p-6 rounded-2xl transition-all cursor-pointer ${
                   modalPlanningType === 'college'
-                    ? 'border-2 border-[#ED8B36] bg-[#FAF7F2] shadow-sm'
-                    : 'border-[#E5E2DA] bg-white hover:bg-slate-50'
+                    ? 'border border-[#F09A3E] bg-white shadow-[0_4px_20px_rgba(237,139,54,0.08)]'
+                    : 'border border-transparent bg-white shadow-[0_2px_12px_rgba(0,0,0,0.04)] hover:shadow-[0_4px_16px_rgba(0,0,0,0.06)]'
                 }`}
               >
-                <div className={`w-8 h-8 rounded-lg bg-orange-50 flex items-center justify-center text-[#ED8B36] ${modalPlanningType !== 'college' && 'opacity-60'}`}>
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <div className={`flex items-center justify-center text-[#F09A3E] ${modalPlanningType !== 'college' && 'opacity-60'}`}>
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                   </svg>
                 </div>
-                <span className={`text-[12px] font-bold mt-2 ${modalPlanningType === 'college' ? 'text-[#1E2B49]' : 'text-slate-600'}`}>
+                <span className={`text-[15px] font-semibold mt-3 ${modalPlanningType === 'college' ? 'text-[#2D2A26]' : 'text-[#2D2A26]'}`}>
                   I Have Dream College
                 </span>
-                <span className="text-[9.5px] text-[#8E8A80] leading-tight font-light mt-1">
-                  Select a preferred college and we'll estimate funding required.
+                <span className="text-[12px] text-[#8E8A80] leading-snug font-normal mt-1.5">
+                  Select a preferred college or university and we'll estimate the future education cost.
                 </span>
               </button>
 
@@ -2040,138 +2033,131 @@ export default function Assessment() {
               <button
                 type="button"
                 onClick={() => setModalPlanningType('budget')}
-                className={`flex flex-col items-center text-center p-4 rounded-2xl transition-all cursor-pointer border ${
+                className={`flex flex-col items-start text-left p-6 rounded-2xl transition-all cursor-pointer ${
                   modalPlanningType === 'budget'
-                    ? 'border-2 border-[#ED8B36] bg-[#FAF7F2] shadow-sm'
-                    : 'border-[#E5E2DA] bg-white hover:bg-slate-50'
+                    ? 'border border-[#F09A3E] bg-white shadow-[0_4px_20px_rgba(237,139,54,0.08)]'
+                    : 'border border-transparent bg-white shadow-[0_2px_12px_rgba(0,0,0,0.04)] hover:shadow-[0_4px_16px_rgba(0,0,0,0.06)]'
                 }`}
               >
-                <div className={`w-8 h-8 rounded-lg bg-orange-50 flex items-center justify-center text-[#ED8B36] ${modalPlanningType !== 'budget' && 'opacity-60'}`}>
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <div className={`flex items-center justify-center text-[#F09A3E] ${modalPlanningType !== 'budget' && 'opacity-60'}`}>
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
                   </svg>
                 </div>
-                <span className={`text-[12px] font-bold mt-2 ${modalPlanningType === 'budget' ? 'text-[#1E2B49]' : 'text-slate-600'}`}>
+                <span className={`text-[15px] font-semibold mt-3 ${modalPlanningType === 'budget' ? 'text-[#2D2A26]' : 'text-[#2D2A26]'}`}>
                   I Have a Budget
                 </span>
-                <span className="text-[9.5px] text-[#8E8A80] leading-tight font-light mt-1">
-                  Enter your education budget and we'll suggest colleges within range.
+                <span className="text-[12px] text-[#8E8A80] leading-snug font-normal mt-1.5">
+                  Enter your education budget and we'll suggest colleges within your range.
                 </span>
               </button>
 
             </div>
 
-            {/* Modal Input fields depending on active tab */}
-            <div className="space-y-4 pt-2">
-              
-              {modalPlanningType === 'college' ? (
-                <>
-                  <div className="text-[10px] font-bold text-[#ED8B36] tracking-wider uppercase mb-1">
+            {/* Dynamic Modal Content */}
+            {modalPlanningType === 'college' && (
+              <div className="space-y-3 pt-2">
+                
+                {/* Section Header */}
+                <div className="flex items-center gap-2">
+                  <div className="w-[3px] h-4 bg-[#F09A3E] rounded-full"></div>
+                  <h4 className="text-[12px] font-bold text-[#F09A3E] tracking-wider uppercase">
                     SELECT YOUR COLLEGE
-                  </div>
-                  
-                  {/* College search multi select dropdown */}
-                  <div className="space-y-1.5">
-                    <label className="block text-[11px] font-bold text-[#4A4740]">Select Your Dream Colleges</label>
-                    <div className="relative">
-                      <select
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          if (val && !modalSelectedColleges.includes(val)) {
-                            setModalSelectedColleges(prev => [...prev, val]);
-                          }
-                          e.target.value = "";
-                        }}
-                        className="w-full bg-[#FAF7F2] border border-[#E5E2DA] rounded-xl px-4 py-2.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#ED8B36]/20 focus:border-[#ED8B36] font-semibold text-[#1C1B1A] cursor-pointer appearance-none"
-                      >
-                        <option value="">Select a college/university...</option>
-                        <option value="BITS Pilani">BITS Pilani (₹18 Lakhs)</option>
-                        <option value="IIT University">IIT University (₹12 Lakhs)</option>
-                        <option value="Delhi University">Delhi University (₹3 Lakhs)</option>
-                        <option value="Parul University">Parul University (₹6 Lakhs)</option>
-                        <option value="MIT University">MIT University (₹45 Lakhs - US)</option>
-                        <option value="Stanford University">Stanford University (₹50 Lakhs - US)</option>
-                      </select>
-                      <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                  </h4>
+                </div>
+
+                {/* College search input with custom dropdown */}
+                <div className="space-y-1">
+                  <label className="block text-[13px] font-semibold text-[#2D2A26]">Select Your Dream Colleges</label>
+                  <div className="relative">
+                    <div className="relative flex items-center">
+                      <div className="absolute left-4 text-[#9D988F]">
+                        <svg className="w-[16px] h-[16px]" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                         </svg>
                       </div>
+                      <input
+                        type="text"
+                        value={modalSelectedColleges.join(', ')}
+                        placeholder="Search colleges or universities..."
+                        onClick={() => setIsCollegeDropdownOpen(!isCollegeDropdownOpen)}
+                        readOnly
+                        className="w-full bg-[#FAF7F2] border border-[#E5E2DA]/50 rounded-xl pl-10 pr-4 py-3 text-[13px] shadow-[0_2px_12px_rgba(0,0,0,0.06)] focus:outline-none focus:ring-2 focus:ring-[#F09A3E]/30 focus:border-[#F09A3E]/30 text-[#2D2A26] placeholder-[#9D988F] cursor-pointer transition-all"
+                      />
                     </div>
-                  </div>
-
-                  {/* Render Selected College Chips */}
-                  {modalSelectedColleges.length > 0 && (
-                    <div className="flex flex-wrap gap-2 pt-1">
-                      {modalSelectedColleges.map((col) => (
-                        <div 
-                          key={col} 
-                          className="bg-orange-50 text-[#ED8B36] border border-orange-100 rounded-full px-3 py-1 text-xs font-semibold flex items-center gap-1.5 select-none"
-                        >
-                          <span>{col}</span>
-                          <button
-                            type="button"
-                            onClick={() => setModalSelectedColleges(prev => prev.filter(c => c !== col))}
-                            className="hover:text-[#E56A1F] text-xs font-extrabold focus:outline-none cursor-pointer"
+                    
+                    {/* Custom Dropdown */}
+                    {isCollegeDropdownOpen && (
+                      <div className="absolute top-full left-0 right-0 mt-1.5 bg-[#FAF7F2] border border-[#E5E2DA] rounded-xl shadow-[0_8px_30px_rgba(0,0,0,0.12)] z-50 overflow-hidden">
+                        {['Russia', 'Ukraine', 'America', 'London'].map((country, idx) => (
+                          <div 
+                            key={country}
+                            onClick={() => {
+                              if (modalSelectedColleges.includes(country)) {
+                                setModalSelectedColleges(modalSelectedColleges.filter(c => c !== country));
+                              } else {
+                                setModalSelectedColleges([...modalSelectedColleges, country]);
+                              }
+                              setIsCollegeDropdownOpen(false);
+                            }}
+                            className={`px-4 py-2.5 text-[13px] text-[#2D2A26] hover:bg-[#F2EFE8] cursor-pointer transition-colors flex items-center justify-between ${
+                              idx !== 3 ? 'border-b border-[#E5E2DA]' : ''
+                            }`}
                           >
-                            &times;
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  )}
+                            <span>{country}</span>
+                            {modalSelectedColleges.includes(country) && (
+                              <svg className="w-4 h-4 text-[#F09A3E]" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                              </svg>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
 
-                  {/* Include Foreign Checkbox */}
-                  <label className="flex items-center gap-2 cursor-pointer select-none">
+                {/* Include Foreign Checkbox */}
+                <label className="flex items-center gap-2.5 cursor-pointer select-none">
+                  <div className="relative flex items-center justify-center">
                     <input 
                       type="checkbox"
                       checked={modalIncludeForeign}
                       onChange={(e) => setModalIncludeForeign(e.target.checked)}
-                      className="rounded border-[#E5E2DA] text-[#ED8B36] focus:ring-[#ED8B36]/30 w-4 h-4 cursor-pointer"
+                      className="peer w-[18px] h-[18px] rounded-[5px] border border-[#D5D1C8] bg-white text-[#F09A3E] focus:ring-0 focus:ring-offset-0 cursor-pointer appearance-none checked:bg-white checked:border-[#D5D1C8] transition-all"
                     />
-                    <span className="text-[11px] font-bold text-[#4A4740]">Include Foreign Colleges / Universities</span>
-                  </label>
-                </>
-              ) : (
-                <>
-                  <div className="text-[10px] font-bold text-[#ED8B36] tracking-wider uppercase mb-1">
-                    ENTER YOUR BUDGET
+                    <svg className="absolute w-2.5 h-2.5 text-[#F09A3E] pointer-events-none opacity-0 peer-checked:opacity-100 transition-opacity" fill="none" stroke="currentColor" strokeWidth="3" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
                   </div>
-                  
-                  {/* Budget input field */}
-                  <div className="space-y-1.5">
-                    <label className="block text-[11px] font-bold text-[#4A4740]">Education Budget Amount (Today's Value)*</label>
-                    <input 
-                      type="number"
-                      value={modalBudgetAmount}
-                      onChange={(e) => setModalBudgetAmount(e.target.value)}
-                      placeholder="Enter amount (e.g. 1500000)"
-                      className="w-full bg-[#FAF7F2] border border-[#E5E2DA] rounded-xl px-4 py-2.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#ED8B36]/20 focus:border-[#ED8B36] font-medium text-slate-800 placeholder:text-[#A69E90]"
-                    />
-                  </div>
-                </>
-              )}
+                  <span className="text-[13px] font-medium text-[#5A5550]">Include Foreign Colleges / Universities</span>
+                </label>
 
-              {/* Target Year */}
-              <div className="space-y-1.5">
-                <label className="block text-[11px] font-bold text-[#4A4740]">Target Year*</label>
-                <input 
-                  type="number"
-                  value={modalTargetYear}
-                  onChange={(e) => setModalTargetYear(e.target.value)}
-                  placeholder="Enter expected admission year"
-                  className="w-full bg-[#FAF7F2] border border-[#E5E2DA] rounded-xl px-4 py-2.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#ED8B36]/20 focus:border-[#ED8B36] font-medium text-slate-800 placeholder:text-[#A69E90]"
-                />
+                {/* Target Year */}
+                <div className="space-y-1">
+                  <label className="block text-[13px] font-semibold text-[#2D2A26]">Target Year</label>
+                  <input 
+                    type="number"
+                    value={modalTargetYear}
+                    onChange={(e) => setModalTargetYear(e.target.value)}
+                    placeholder="Enter expected education year"
+                    className="w-full bg-[#FAF7F2] border border-[#E5E2DA]/50 rounded-xl px-4 py-3 text-[13px] shadow-[0_2px_12px_rgba(0,0,0,0.06)] focus:outline-none focus:ring-2 focus:ring-[#F09A3E]/30 focus:border-[#F09A3E]/30 text-[#2D2A26] placeholder-[#9D988F] transition-all"
+                  />
+                </div>
               </div>
-
-            </div>
+            )}
 
             {/* Save Button */}
             <div className="text-center pt-2">
               <button 
                 type="button"
                 onClick={handleSaveEducationPlan}
-                className="bg-[#ED8B36] hover:bg-[#E56A1F] text-white px-10 py-3 rounded-xl text-xs sm:text-sm font-bold tracking-wide transition-all shadow-md shadow-orange-500/10 cursor-pointer flex items-center gap-2 mx-auto justify-center"
+                className={`px-8 py-3 rounded-xl text-[14px] font-semibold tracking-wide transition-all cursor-pointer flex items-center gap-1.5 mx-auto justify-center ${
+                  (modalPlanningType === 'college' && modalSelectedColleges.length > 0 && modalTargetYear !== '') ||
+                  (modalPlanningType === 'budget' && modalBudgetAmount !== '')
+                    ? 'bg-[#F09A3E] text-white hover:bg-[#E58C32] shadow-[0_4px_24px_rgba(240,154,62,0.4)]'
+                    : 'bg-[#E4E0D7] text-[#9D988F] hover:bg-[#D5D1C8]'
+                }`}
               >
                 Save &rarr;
               </button>
@@ -2187,7 +2173,7 @@ export default function Assessment() {
         <div className="fixed inset-0 bg-[#1C1B1A]/40 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-fade-in">
           
           {/* Modal Container */}
-          <div className="bg-[#FAF8F5] border border-[#E5E2DA] w-full max-w-[500px] rounded-3xl p-6 sm:p-8 relative shadow-2xl space-y-6">
+          <div className="bg-[#FAF8F5] border border-[#E5E2DA] w-full max-w-[640px] rounded-3xl p-6 sm:p-8 relative shadow-2xl space-y-6">
             
             {/* Close Button */}
             <button 
@@ -2199,14 +2185,14 @@ export default function Assessment() {
             </button>
 
             {/* Title & Desc */}
-            <div className="space-y-1.5 pt-2 text-center">
-              <h3 className="font-heading text-lg sm:text-xl font-extrabold text-[#1E2B49] flex items-center justify-center gap-2">
-                <svg className="w-5 h-5 text-[#ED8B36]" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+            <div className="space-y-1.5 pt-2 text-left">
+              <h3 className="font-heading text-[22px] sm:text-[24px] font-extrabold text-[#2D2A26] flex items-center justify-start gap-2">
+                <svg className="w-6 h-6 text-[#F09A3E]" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 002 2h2a2.5 2.5 0 002.5-2.5V8a2 2 0 00-2-2h-1.5a2 2 0 01-2-2V2.5M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
                 Foreign Tour Planning
               </h3>
-              <p className="text-[#8E8A80] text-[11px] leading-relaxed max-w-sm mx-auto font-light">
+              <p className="text-[#5A5550] text-[13px] leading-relaxed max-w-sm font-normal">
                 Tell us how you would like to plan your future travel goals, choose dream destinations or estimate your travel budget.
               </p>
             </div>
@@ -2218,22 +2204,22 @@ export default function Assessment() {
               <button
                 type="button"
                 onClick={() => setTripPlanningType('destinations')}
-                className={`flex flex-col items-center text-center p-4 rounded-2xl transition-all cursor-pointer border ${
+                className={`flex flex-col items-start text-left p-6 rounded-2xl transition-all cursor-pointer ${
                   tripPlanningType === 'destinations'
-                    ? 'border-2 border-[#ED8B36] bg-[#FAF7F2] shadow-sm'
-                    : 'border-[#E5E2DA] bg-white hover:bg-slate-50'
+                    ? 'border border-[#F09A3E] bg-white shadow-[0_4px_20px_rgba(237,139,54,0.08)]'
+                    : 'border border-transparent bg-white shadow-[0_2px_12px_rgba(0,0,0,0.04)] hover:shadow-[0_4px_16px_rgba(0,0,0,0.06)]'
                 }`}
               >
-                <div className={`w-8 h-8 rounded-lg bg-orange-50 flex items-center justify-center text-[#ED8B36] ${tripPlanningType !== 'destinations' && 'opacity-60'}`}>
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <div className={`flex items-center justify-center text-[#F09A3E] ${tripPlanningType !== 'destinations' && 'opacity-60'}`}>
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                     <path strokeLinecap="round" strokeLinejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                   </svg>
                 </div>
-                <span className={`text-[12px] font-bold mt-2 ${tripPlanningType === 'destinations' ? 'text-[#1E2B49]' : 'text-slate-600'}`}>
+                <span className={`text-[15px] font-semibold mt-3 ${tripPlanningType === 'destinations' ? 'text-[#2D2A26]' : 'text-[#2D2A26]'}`}>
                   I Have Dream Destinations
                 </span>
-                <span className="text-[9.5px] text-[#8E8A80] leading-tight font-light mt-1">
+                <span className="text-[12px] text-[#8E8A80] leading-snug font-normal mt-1.5">
                   Choose the countries or destinations you would like to visit in the future.
                 </span>
               </button>
@@ -2242,183 +2228,177 @@ export default function Assessment() {
               <button
                 type="button"
                 onClick={() => setTripPlanningType('budget')}
-                className={`flex flex-col items-center text-center p-4 rounded-2xl transition-all cursor-pointer border ${
+                className={`flex flex-col items-start text-left p-6 rounded-2xl transition-all cursor-pointer ${
                   tripPlanningType === 'budget'
-                    ? 'border-2 border-[#ED8B36] bg-[#FAF7F2] shadow-sm'
-                    : 'border-[#E5E2DA] bg-white hover:bg-slate-50'
+                    ? 'border border-[#F09A3E] bg-white shadow-[0_4px_20px_rgba(237,139,54,0.08)]'
+                    : 'border border-transparent bg-white shadow-[0_2px_12px_rgba(0,0,0,0.04)] hover:shadow-[0_4px_16px_rgba(0,0,0,0.06)]'
                 }`}
               >
-                <div className={`w-8 h-8 rounded-lg bg-orange-50 flex items-center justify-center text-[#ED8B36] ${tripPlanningType !== 'budget' && 'opacity-60'}`}>
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <div className={`flex items-center justify-center text-[#F09A3E] ${tripPlanningType !== 'budget' && 'opacity-60'}`}>
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
                   </svg>
                 </div>
-                <span className={`text-[12px] font-bold mt-2 ${tripPlanningType === 'budget' ? 'text-[#1E2B49]' : 'text-slate-600'}`}>
+                <span className={`text-[15px] font-semibold mt-3 ${tripPlanningType === 'budget' ? 'text-[#2D2A26]' : 'text-[#2D2A26]'}`}>
                   I Have a Budget
                 </span>
-                <span className="text-[9.5px] text-[#8E8A80] leading-tight font-light mt-1">
+                <span className="text-[12px] text-[#8E8A80] leading-snug font-normal mt-1.5">
                   Enter your expected travel budget and discover suitable destinations.
                 </span>
               </button>
 
             </div>
 
-            {/* Modal Input fields depending on active tab */}
-            <div className="space-y-4 pt-2">
-              
-              {tripPlanningType === 'destinations' ? (
-                <>
-                  <div className="text-[10px] font-bold text-[#ED8B36] tracking-wider uppercase mb-1">
+            {/* Dynamic Modal Content */}
+            {tripPlanningType === 'destinations' && (
+              <div className="space-y-6 pt-4">
+                
+                {/* Section Header */}
+                <div className="flex items-center gap-2">
+                  <div className="w-[3px] h-4 bg-[#F09A3E] rounded-full"></div>
+                  <h4 className="text-[12px] font-bold text-[#F09A3E] tracking-wider uppercase">
                     SELECT DESTINATIONS
-                  </div>
-                  
-                  {/* Destination dropdown */}
-                  <div className="space-y-1.5">
-                    <label className="block text-[11px] font-bold text-[#4A4740]">Select Your Dream Destinations</label>
-                    <div className="relative">
-                      <select
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          if (val && !tripSelectedDestinations.includes(val)) {
-                            setTripSelectedDestinations(prev => [...prev, val]);
-                          }
-                          e.target.value = "";
-                        }}
-                        className="w-full bg-[#FAF7F2] border border-[#E5E2DA] rounded-xl px-10 py-2.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#ED8B36]/20 focus:border-[#ED8B36] font-semibold text-[#1C1B1A] cursor-pointer appearance-none"
-                      >
-                        <option value="">Search countries or destinations...</option>
-                        <option value="USA">USA (₹3.0 Lakhs / person)</option>
-                        <option value="UK">UK (₹2.5 Lakhs / person)</option>
-                        <option value="Switzerland">Switzerland (₹3.0 Lakhs / person)</option>
-                        <option value="France">France (₹2.2 Lakhs / person)</option>
-                        <option value="Italy">Italy (₹2.2 Lakhs / person)</option>
-                        <option value="Japan">Japan (₹2.0 Lakhs / person)</option>
-                        <option value="Russia">Russia (₹1.8 Lakhs / person)</option>
-                        <option value="Singapore">Singapore (₹1.2 Lakhs / person)</option>
-                        <option value="Maldives">Maldives (₹1.5 Lakhs / person)</option>
-                        <option value="Bali">Bali (₹1.0 Lakhs / person)</option>
-                        <option value="Dubai">Dubai (₹1.2 Lakhs / person)</option>
-                        <option value="Thailand">Thailand (₹80k / person)</option>
-                        <option value="Bhutan">Bhutan (₹60k / person)</option>
-                        <option value="China">China (₹90k / person)</option>
-                      </select>
-                      <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  </h4>
+                </div>
+
+                {/* Destination search input with custom dropdown */}
+                <div className="space-y-2">
+                  <label className="block text-[14px] font-semibold text-[#2D2A26]">Select Your Dream Destinations</label>
+                  <div className="relative">
+                    <div className="relative flex items-center">
+                      <div className="absolute left-4 text-[#9D988F]">
+                        <svg className="w-[18px] h-[18px]" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                           <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                         </svg>
                       </div>
-                      <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-                        </svg>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Selected Chips */}
-                  {tripSelectedDestinations.length > 0 && (
-                    <div className="flex flex-wrap gap-2 pt-1">
-                      {tripSelectedDestinations.map((dest) => (
-                        <div 
-                          key={dest} 
-                          className="bg-orange-50 text-[#ED8B36] border border-orange-100 rounded-full px-3 py-1 text-xs font-semibold flex items-center gap-1.5 select-none"
-                        >
-                          <span>{dest}</span>
-                          <button
-                            type="button"
-                            onClick={() => setTripSelectedDestinations(prev => prev.filter(c => c !== dest))}
-                            className="hover:text-[#E56A1F] text-xs font-extrabold focus:outline-none cursor-pointer"
-                          >
-                            &times;
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-
-                  {/* Target Year */}
-                  <div className="space-y-1.5">
-                    <label className="block text-[11px] font-bold text-[#4A4740]">Target Travel Year*</label>
-                    <input 
-                      type="number"
-                      value={tripTargetYear}
-                      onChange={(e) => setTripTargetYear(e.target.value)}
-                      placeholder="Enter expected travel year"
-                      className="w-full bg-[#FAF7F2] border border-[#E5E2DA] rounded-xl px-4 py-2.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#ED8B36]/20 focus:border-[#ED8B36] font-medium text-slate-800 placeholder:text-[#A69E90]"
-                    />
-                  </div>
-                </>
-              ) : (
-                <>
-                  <div className="text-[10px] font-bold text-[#ED8B36] tracking-wider uppercase mb-1">
-                    BUDGET PLANNING
-                  </div>
-                  
-                  {/* Budget input field */}
-                  <div className="space-y-1.5">
-                    <label className="block text-[11px] font-bold text-[#4A4740]">Estimated Travel Budget Per Person*</label>
-                    <div className="flex gap-2">
-                      <input 
-                        type="number"
-                        value={tripBudgetPerPerson}
-                        onChange={(e) => setTripBudgetPerPerson(e.target.value)}
-                        placeholder="Enter your travel budget per person"
-                        className="flex-1 bg-[#FAF7F2] border border-[#E5E2DA] rounded-xl px-4 py-2.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#ED8B36]/20 focus:border-[#ED8B36] font-medium text-slate-800 placeholder:text-[#A69E90]"
+                      <input
+                        type="text"
+                        value={tripSelectedDestinations.join(', ')}
+                        placeholder="Search countries or destinations..."
+                        onClick={() => setIsTripDropdownOpen(!isTripDropdownOpen)} 
+                        readOnly
+                        className="w-full bg-[#FAF7F2] border border-[#E5E2DA]/50 rounded-xl pl-11 pr-4 py-3.5 text-[14px] shadow-[0_2px_12px_rgba(0,0,0,0.06)] focus:outline-none focus:ring-2 focus:ring-[#F09A3E]/30 focus:border-[#F09A3E]/30 text-[#2D2A26] placeholder-[#9D988F] cursor-pointer transition-all"
                       />
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (tripBudgetPerPerson) {
-                            alert(`Travel budget per person added: ₹${parseFloat(tripBudgetPerPerson).toLocaleString('en-IN')}`);
-                          }
-                        }}
-                        className="bg-[#ED8B36] hover:bg-[#E56A1F] text-white px-5 rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer shrink-0"
-                      >
-                        + Add
-                      </button>
                     </div>
-                  </div>
-
-                  {/* Clickable Destination Chips */}
-                  <div className="space-y-2 pt-2">
-                    <label className="block text-[11px] font-bold text-[#4A4740]">Select Destinations You'd Like to Visit</label>
-                    <div className="flex flex-wrap gap-2">
-                      {['Japan', 'China', 'Bhutan', 'Russia'].map((dest) => {
-                        const isSelected = tripSelectedDestinations.includes(dest);
-                        return (
-                          <button
-                            key={dest}
-                            type="button"
+                    
+                    {/* Custom Dropdown */}
+                    {isTripDropdownOpen && (
+                      <div className="absolute top-full left-0 right-0 mt-2 bg-[#FAF7F2] border border-[#E5E2DA] rounded-xl shadow-[0_8px_30px_rgba(0,0,0,0.12)] z-50 overflow-hidden">
+                        {['Russia', 'Ukraine', 'America', 'London'].map((country, idx) => (
+                          <div 
+                            key={country}
                             onClick={() => {
-                              if (isSelected) {
-                                setTripSelectedDestinations(prev => prev.filter(c => c !== dest));
+                              if (tripSelectedDestinations.includes(country)) {
+                                setTripSelectedDestinations(tripSelectedDestinations.filter(c => c !== country));
                               } else {
-                                setTripSelectedDestinations(prev => [...prev, dest]);
+                                setTripSelectedDestinations([...tripSelectedDestinations, country]);
                               }
+                              setIsTripDropdownOpen(false);
                             }}
-                            className={`px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer border ${
-                              isSelected
-                                ? 'border-[#ED8B36] bg-[#FFF6ED] text-[#ED8B36] shadow-xs'
-                                : 'border-[#E5E2DA] bg-[#FAF7F2] text-slate-600 hover:bg-slate-50'
+                            className={`px-4 py-3.5 text-[14px] text-[#2D2A26] hover:bg-[#F2EFE8] cursor-pointer transition-colors flex items-center justify-between ${
+                              idx !== 3 ? 'border-b border-[#E5E2DA]' : ''
                             }`}
                           >
-                            {dest}
-                          </button>
-                        );
-                      })}
-                    </div>
+                            <span>{country}</span>
+                            {tripSelectedDestinations.includes(country) && (
+                              <svg className="w-4 h-4 text-[#F09A3E]" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                              </svg>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
-                </>
-              )}
+                </div>
 
-            </div>
+                {/* Target Year */}
+                <div className="space-y-2">
+                  <label className="block text-[14px] font-semibold text-[#2D2A26]">Target Travel Year</label>
+                  <input 
+                    type="number"
+                    value={tripTargetYear}
+                    onChange={(e) => setTripTargetYear(e.target.value)}
+                    placeholder="Enter expected travel year"
+                    className="w-full bg-[#FAF7F2] border border-[#E5E2DA]/50 rounded-xl px-4 py-3.5 text-[14px] shadow-[0_2px_12px_rgba(0,0,0,0.06)] focus:outline-none focus:ring-2 focus:ring-[#F09A3E]/30 focus:border-[#F09A3E]/30 text-[#2D2A26] placeholder-[#9D988F] transition-all"
+                  />
+                </div>
+              </div>
+            )}
+
+            {/* Dynamic Modal Content (Budget) */}
+            {tripPlanningType === 'budget' && (
+              <div className="space-y-6 pt-4">
+                
+                {/* Section Header */}
+                <div className="flex items-center gap-2">
+                  <div className="w-[3px] h-4 bg-[#F09A3E] rounded-full"></div>
+                  <h4 className="text-[12px] font-bold text-[#F09A3E] tracking-wider uppercase">
+                    BUDGET PLANNING
+                  </h4>
+                </div>
+
+                {/* Budget Input & Add button */}
+                <div className="space-y-2">
+                  <label className="block text-[14px] font-semibold text-[#2D2A26]">Estimated Travel Budget Per Person</label>
+                  <div className="flex items-center gap-3">
+                    <input 
+                      type="number"
+                      value={tripBudgetPerPerson}
+                      onChange={(e) => setTripBudgetPerPerson(e.target.value)}
+                      placeholder="Enter your budget per person"
+                      className="flex-1 bg-[#FAF7F2] border border-[#E5E2DA]/50 rounded-xl px-4 py-3.5 text-[14px] shadow-[0_2px_12px_rgba(0,0,0,0.06)] focus:outline-none focus:ring-2 focus:ring-[#F09A3E]/30 focus:border-[#F09A3E]/30 text-[#2D2A26] placeholder-[#9D988F] transition-all"
+                    />
+                    <button 
+                      type="button"
+                      className="bg-[#F09A3E] hover:bg-[#E58C32] text-white px-6 py-3.5 rounded-xl text-[14px] font-bold shadow-[0_4px_16px_rgba(240,154,62,0.3)] transition-all flex items-center justify-center gap-1.5 whitespace-nowrap"
+                    >
+                      <span className="text-[16px]">+</span> Add
+                    </button>
+                  </div>
+                </div>
+
+                {/* Destinations Chips */}
+                <div className="space-y-3">
+                  <label className="block text-[14px] font-semibold text-[#2D2A26]">Select Destinations You'd Like to Visit</label>
+                  <div className="flex flex-wrap gap-3">
+                    {['Japan', 'China', 'Bhutan', 'Russia'].map((dest) => (
+                      <button
+                        key={dest}
+                        type="button"
+                        onClick={() => {
+                          if (tripSelectedDestinations.includes(dest)) {
+                            setTripSelectedDestinations(tripSelectedDestinations.filter(d => d !== dest));
+                          } else {
+                            setTripSelectedDestinations([...tripSelectedDestinations, dest]);
+                          }
+                        }}
+                        className={`px-5 py-2.5 rounded-xl text-[14px] font-bold transition-all ${
+                          tripSelectedDestinations.includes(dest)
+                            ? 'bg-[#F09A3E] text-white shadow-[0_4px_16px_rgba(240,154,62,0.4)]'
+                            : 'bg-[#FAF7F2] text-[#2D2A26] shadow-[0_2px_12px_rgba(0,0,0,0.06)] hover:shadow-[0_4px_16px_rgba(0,0,0,0.08)] border border-transparent'
+                        }`}
+                      >
+                        {dest}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+              </div>
+            )}
 
             {/* Save Button */}
             <div className="text-center pt-2">
               <button 
                 type="button"
                 onClick={handleSaveTripPlan}
-                className="bg-[#ED8B36] hover:bg-[#E56A1F] text-white px-10 py-3 rounded-xl text-xs sm:text-sm font-bold tracking-wide transition-all shadow-md shadow-orange-500/10 cursor-pointer flex items-center gap-2 mx-auto justify-center"
+                className={`px-8 py-3 rounded-xl text-[14px] font-semibold tracking-wide transition-all cursor-pointer flex items-center gap-1.5 mx-auto justify-center ${
+                  (tripPlanningType === 'destinations' && tripSelectedDestinations.length > 0 && tripTargetYear !== '') ||
+                  (tripPlanningType === 'budget' && tripBudgetPerPerson !== '' && tripSelectedDestinations.length > 0)
+                    ? 'bg-[#F09A3E] text-white hover:bg-[#E58C32] shadow-[0_4px_24px_rgba(240,154,62,0.4)]'
+                    : 'bg-[#E4E0D7] text-[#9D988F] hover:bg-[#D5D1C8]'
+                }`}
               >
                 Save &rarr;
               </button>

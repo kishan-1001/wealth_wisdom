@@ -38,3 +38,111 @@ h1, h2, h3, h4, h5, h6 {
   animation: float 4s ease-in-out infinite;
 }
 
+/* ─── Assessment form input style ────────────────────────────────────────
+   Normal : flat light warm-gray
+   Hover  : orange-peach bloom from left → fades to cream on right
+   ──────────────────────────────────────────────────────────────────────── */
+.form-input {
+  width: 100%;
+  background: #ECEAE4;
+  border: 1px solid rgba(210, 205, 192, 0.45);
+  border-radius: 16px;
+  padding: 13px 18px;
+  font-size: 13px;
+  font-weight: 500;
+  font-family: 'Montserrat', sans-serif;
+  color: #2D2A26;
+  outline: none;
+  box-shadow: none;
+  transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+.form-input::placeholder {
+  color: #B0A89E;
+  font-weight: 400;
+}
+.form-input:hover {
+  background: radial-gradient(
+    ellipse 130% 160% at -5% -15%,
+    rgba(255, 195, 148, 0.62) 0%,
+    rgba(253, 243, 232, 0.38) 48%,
+    #FAF8F5 75%
+  );
+  box-shadow: none;
+}
+.form-input:focus {
+  background: radial-gradient(
+    ellipse 130% 160% at -5% -15%,
+    rgba(255, 195, 148, 0.58) 0%,
+    rgba(253, 243, 232, 0.34) 48%,
+    #FAF8F5 75%
+  );
+  box-shadow: none;
+}
+
+/* prefix box (+91) */
+.form-input-prefix {
+  display: flex;
+  align-items: center;
+  background: #E4E1DB;
+  border: 1px solid rgba(210, 205, 192, 0.45);
+  border-radius: 14px;
+  padding: 13px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: 'Montserrat', sans-serif;
+  color: #5A5550;
+  user-select: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  box-shadow: none;
+}
+
+/* ─── Continue / Next button ─────────────────────────────────────────────── */
+.btn-continue {
+  background: #F09A3E;
+  color: #ffffff;
+  border: none;
+  border-radius: 16px;
+  padding: 13px 30px;
+  font-size: 13px;
+  font-weight: 700;
+  font-family: 'Montserrat', sans-serif;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow:
+    0 0 0 6px rgba(237, 139, 54, 0.12),
+    0 0 24px rgba(237, 139, 54, 0.40),
+    0 4px 14px rgba(237, 139, 54, 0.30);
+  transition: box-shadow 0.2s ease, transform 0.15s ease, background 0.2s ease;
+}
+.btn-continue:hover:not(:disabled) {
+  background: #E8902E;
+  box-shadow:
+    0 0 0 8px rgba(237, 139, 54, 0.14),
+    0 0 32px rgba(237, 139, 54, 0.48),
+    0 6px 18px rgba(237, 139, 54, 0.35);
+  transform: translateY(-1px);
+}
+.btn-continue:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow:
+    0 0 0 4px rgba(237, 139, 54, 0.10),
+    0 0 16px rgba(237, 139, 54, 0.32),
+    0 2px 8px  rgba(237, 139, 54, 0.20);
+}
+.btn-continue:disabled {
+  background: #F09A3E;
+  color: #ffffff;
+  opacity: 0.55;
+  box-shadow:
+    0 0 0 6px rgba(237, 139, 54, 0.08),
+    0 0 18px rgba(237, 139, 54, 0.25),
+    0 4px 10px rgba(237, 139, 54, 0.18);
+  cursor: not-allowed;
+}
+
+
+
